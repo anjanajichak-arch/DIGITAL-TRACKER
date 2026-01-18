@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Time Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #356854 0%, #284e3f 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 12px 12px 0 0;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .input-panel {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .data-table-container {
+            flex: 2;
+            min-width: 500px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .panel-title {
+            font-size: 1.4rem;
+            color: #284e3f;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f4f8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            color: #356854;
+        }
+        
+        .date-selector {
+            margin-bottom: 25px;
+        }
+        
+        .date-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        
+        #datePicker {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e8f0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            background-color: #f9fbfd;
+            transition: border-color 0.3s;
+        }
+        
+        #datePicker:focus {
+            outline: none;
+            border-color: #356854;
+        }
+        
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .input-label span {
+            font-weight: normal;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .time-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #f9fbfd;
+            transition: all 0.3s;
+        }
+        
+        .time-input:focus {
+            outline: none;
+            border-color: #356854;
+            box-shadow: 0 0 0 3px rgba(53, 104, 84, 0.1);
+        }
+        
+        .time-input.placeholder {
+            color: #999;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-save {
+            background-color: #356854;
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background-color: #284e3f;
+            transform: translateY(-2px);
+        }
+        
+        .btn-clear {
+            background-color: #f0f4f8;
+            color: #444;
+        }
+        
+        .btn-clear:hover {
+            background-color: #e1e8f0;
+            transform: translateY(-2px);
+        }
+        
+        /* Table Styling */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            background-color: #356854;
+            color: white;
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-right: 1px solid #284e3f;
+        }
+        
+        th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+        
+        th:last-child {
+            border-radius: 0 12px 0 0;
+            border-right: none;
+        }
+        
+        th i {
+            margin-right: 8px;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #f0f4f8;
+            transition: background-color 0.2s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9fbfd;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #f6f8f9;
+        }
+        
+        tbody tr:nth-child(even):hover {
+            background-color: #f0f4f8;
+        }
+        
+        td {
+            padding: 14px 12px;
+            color: #434343;
+            border-right: 1px solid #f0f4f8;
+        }
+        
+        td:last-child {
+            border-right: none;
+        }
+        
+        .today-row {
+            background-color: #e8f4f0 !important;
+            font-weight: 600;
+        }
+        
+        .empty-cell {
+            color: #aaa;
+            font-style: italic;
+        }
+        
+        .stats-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-top: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: #f9fbfd;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border-left: 5px solid #356854;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #284e3f;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #356854;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 1100px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .input-panel, .data-table-container {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .time-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-clock"></i> Digital Time Tracker</h1>
+            <p class="subtitle">Track your daily digital activity and manage screen time effectively</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="input-panel">
+                <h2 class="panel-title"><i class="fas fa-edit"></i> Enter Daily Activity</h2>
+                
+                <div class="date-selector">
+                    <label class="date-label" for="datePicker">Select Date</label>
+                    <input type="date" id="datePicker">
+                </div>
+                
+                <div class="time-inputs">
+                    <div class="input-group">
+                        <label class="input-label">YouTube <span>(e.g., 2hr 30min)</span></label>
+                        <input type="text" class="time-input" id="youtubeInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Telegram <span>(e.g., 15min)</span></label>
+                        <input type="text" class="time-input" id="telegramInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">WhatsApp <span>(e.g., 45min)</span></label>
+                        <input type="text" class="time-input" id="whatsappInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Chrome <span>(e.g., 1hr 15min)</span></label>
+                        <input type="text" class="time-input" id="chromeInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">My Files <span>(e.g., no or 30min)</span></label>
+                        <input type="text" class="time-input" id="myFilesInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">VLC <span>(e.g., no or 1hr)</span></label>
+                        <input type="text" class="time-input" id="vlcInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Phone <span>(e.g., 2hr 10min)</span></label>
+                        <input type="text" class="time-input" id="phoneInput" placeholder="Enter time spent...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Photos <span>(e.g., 5min or no)</span></label>
+                        <input type="text" class="time-input" id="photosInput" placeholder="Enter time spent...">
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-save" id="saveBtn">
+                        <i class="fas fa-save"></i> Save Data
+                    </button>
+                    <button class="btn btn-clear" id="clearBtn">
+                        <i class="fas fa-eraser"></i> Clear Form
+                    </button>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <h2 class="panel-title"><i class="fas fa-table"></i> Activity Log</h2>
+                <div class="table-wrapper">
+                    <table id="activityTable">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-calendar-alt"></i> DATE</th>
+                                <th><i class="fab fa-youtube"></i> YOUTUBE</th>
+                                <th><i class="fab fa-telegram"></i> TELEGRAM</th>
+                                <th><i class="fab fa-whatsapp"></i> WHATSAPP</th>
+                                <th><i class="fab fa-chrome"></i> CHROME</th>
+                                <th><i class="fas fa-folder"></i> MY FILES</th>
+                                <th><i class="fas fa-play-circle"></i> VLC</th>
+                                <th><i class="fas fa-phone"></i> PHONE</th>
+                                <th><i class="fas fa-images"></i> PHOTOS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Table rows will be generated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats-panel">
+            <h2 class="panel-title"><i class="fas fa-chart-bar"></i> Weekly Summary</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTime">0h 0m</div>
+                    <div class="stat-label">Total Screen Time This Week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dailyAvg">0h 0m</div>
+                    <div class="stat-label">Daily Average</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="mostUsed">-</div>
+                    <div class="stat-label">Most Used App</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="daysTracked">0</div>
+                    <div class="stat-label">Days Tracked</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="notification" id="notification">
+            <i class="fas fa-check-circle"></i>
+            <span id="notificationText">Data saved successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default in the date picker
+            const today = new Date();
+            const formattedToday = formatDateForInput(today);
+            document.getElementById('datePicker').value = formattedToday;
+            
+            // Load data from localStorage or initialize with sample data
+            let activityData = loadDataFromStorage();
+            
+            // If no data exists, initialize with the sample data from the HTML
+            if (Object.keys(activityData).length === 0) {
+                activityData = initializeWithSampleData();
+                saveDataToStorage(activityData);
+            }
+            
+            // Render the table with loaded data
+            renderTable(activityData);
+            
+            // Update statistics
+            updateStatistics(activityData);
+            
+            // Load today's data into the form if it exists
+            loadDateData(formattedToday, activityData);
+            
+            // Set up event listeners
+            setupEventListeners(activityData);
+        });
+        
+        // Format date for input field (YYYY-MM-DD)
+        function formatDateForInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        // Format date for display in table (e.g., "Thursday, 1 January 2026")
+        function formatDateForDisplay(dateString) {
+            const date = new Date(dateString);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        // Load data from localStorage
+        function loadDataFromStorage() {
+            const data = localStorage.getItem('digitalTimeTrackerData');
+            return data ? JSON.parse(data) : {};
+        }
+        
+        // Save data to localStorage
+        function saveDataToStorage(data) {
+            localStorage.setItem('digitalTimeTrackerData', JSON.stringify(data));
+        }
+        
+        // Initialize with sample data from the original HTML
+        function initializeWithSampleData() {
+            const sampleData = {
+                '2026-01-01': {
+                    youtube: '3hr 3min',
+                    telegram: '11min',
+                    whatsapp: '39min',
+                    chrome: '35min',
+                    myfiles: 'NO',
+                    vlc: 'no',
+                    phone: '1hr 20min',
+                    photos: '3 min'
+                },
+                '2026-01-02': {
+                    youtube: '1hr 40 min',
+                    telegram: '2 min',
+                    whatsapp: '6 min',
+                    chrome: '25min',
+                    myfiles: 'no',
+                    vlc: 'no',
+                    phone: '1 hr',
+                    photos: 'no'
+                },
+                '2026-01-03': {
+                    youtube: '2hr',
+                    telegram: '7min',
+                    whatsapp: '11min',
+                    chrome: '30min',
+                    myfiles: 'no',
+                    vlc: '30min',
+                    phone: '30min',
+                    photos: '25min'
+                },
+                '2026-01-04': {
+                    youtube: '2 hr 30 min',
+                    telegram: '50min',
+                    whatsapp: '1.5hour',
+                    chrome: '37min',
+                    myfiles: 'no',
+                    vlc: '2 hour',
+                    phone: '30 min',
+                    photos: 'no'
+                }
+            };
+            
+            return sampleData;
+        }
+        
+        // Render the table with activity data
+        function renderTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            // Get all dates and sort them
+            const dates = Object.keys(data).sort((a, b) => new Date(a) - new Date(b));
+            
+            // If no dates, show empty state
+            if (dates.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="9" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-clipboard-list" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                        <p>No activity data yet. Start tracking by filling out the form!</p>
+                    </td>
+                `;
+                tableBody.appendChild(emptyRow);
+                return;
+            }
+            
+            // Add rows for each date
+            dates.forEach(dateString => {
+                const rowData = data[dateString];
+                const row = document.createElement('tr');
+                
+                // Highlight today's row
+                const today = new Date();
+                const rowDate = new Date(dateString);
+                const isToday = rowDate.toDateString() === today.toDateString();
+                
+                if (isToday) {
+                    row.classList.add('today-row');
+                }
+                
+                // Create table cells
+                row.innerHTML = `
+                    <td>${formatDateForDisplay(dateString)}</td>
+                    <td>${rowData.youtube || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.telegram || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.whatsapp || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.chrome || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.myfiles || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.vlc || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.phone || '<span class="empty-cell">-</span>'}</td>
+                    <td>${rowData.photos || '<span class="empty-cell">-</span>'}</td>
+                `;
+                
+                // Add click event to load data when a row is clicked
+                row.addEventListener('click', function() {
+                    document.getElementById('datePicker').value = dateString;
+                    loadDateData(dateString, data);
+                });
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Load data for a specific date into the form
+        function loadDateData(dateString, data) {
+            const dateData = data[dateString] || {};
+            
+            // Fill form with data for the selected date
+            document.getElementById('youtubeInput').value = dateData.youtube || '';
+            document.getElementById('telegramInput').value = dateData.telegram || '';
+            document.getElementById('whatsappInput').value = dateData.whatsapp || '';
+            document.getElementById('chromeInput').value = dateData.chrome || '';
+            document.getElementById('myFilesInput').value = dateData.myfiles || '';
+            document.getElementById('vlcInput').value = dateData.vlc || '';
+            document.getElementById('phoneInput').value = dateData.phone || '';
+            document.getElementById('photosInput').value = dateData.photos || '';
+        }
+        
+        // Update statistics based on activity data
+        function updateStatistics(data) {
+            const dates = Object.keys(data);
+            const daysTracked = dates.length;
+            
+            // Calculate total time for the current week
+            const today = new Date();
+            const oneWeekAgo = new Date(today);
+            oneWeekAgo.setDate(today.getDate() - 7);
+            
+            let weeklyTotalMinutes = 0;
+            let appUsage = {};
+            
+            // Calculate totals and app usage
+            dates.forEach(dateString => {
+                const date = new Date(dateString);
+                if (date >= oneWeekAgo) {
+                    const dayData = data[dateString];
+                    
+                    // Convert all time entries to minutes and sum them
+                    Object.keys(dayData).forEach(app => {
+                        const timeString = dayData[app].toLowerCase();
+                        let minutes = parseTimeStringToMinutes(timeString);
+                        weeklyTotalMinutes += minutes;
+                        
+                        // Track app usage
+                        if (minutes > 0) {
+                            appUsage[app] = (appUsage[app] || 0) + minutes;
+                        }
+                    });
+                }
+            });
+            
+            // Format total time
+            const totalHours = Math.floor(weeklyTotalMinutes / 60);
+            const totalMinutes = weeklyTotalMinutes % 60;
+            document.getElementById('totalTime').textContent = `${totalHours}h ${totalMinutes}m`;
+            
+            // Calculate daily average
+            const daysInWeek = 7;
+            const dailyAvgMinutes = daysTracked > 0 ? Math.round(weeklyTotalMinutes / daysInWeek) : 0;
+            const dailyAvgHours = Math.floor(dailyAvgMinutes / 60);
+            const dailyAvgMins = dailyAvgMinutes % 60;
+            document.getElementById('dailyAvg').textContent = `${dailyAvgHours}h ${dailyAvgMins}m`;
+            
+            // Find most used app
+            let mostUsedApp = '-';
+            let maxUsage = 0;
+            
+            Object.keys(appUsage).forEach(app => {
+                if (appUsage[app] > maxUsage) {
+                    maxUsage = appUsage[app];
+                    mostUsedApp = app.toUpperCase();
+                }
+            });
+            
+            document.getElementById('mostUsed').textContent = mostUsedApp;
+            document.getElementById('daysTracked').textContent = daysTracked;
+        }
+        
+        // Parse time string to minutes (e.g., "2hr 30min" -> 150)
+        function parseTimeStringToMinutes(timeString) {
+            if (!timeString || timeString === 'no' || timeString === '') {
+                return 0;
+            }
+            
+            let totalMinutes = 0;
+            
+            // Extract hours
+            const hourMatch = timeString.match(/(\d+)\s*h(?:ou)?r/);
+            if (hourMatch) {
+                totalMinutes += parseInt(hourMatch[1]) * 60;
+            }
+            
+            // Extract minutes
+            const minuteMatch = timeString.match(/(\d+)\s*min/);
+            if (minuteMatch) {
+                totalMinutes += parseInt(minuteMatch[1]);
+            }
+            
+            // Handle decimal hours (e.g., 1.5hour)
+            const decimalMatch = timeString.match(/(\d+\.?\d*)\s*h(?:ou)?r/);
+            if (decimalMatch && !hourMatch) {
+                totalMinutes += parseFloat(decimalMatch[1]) * 60;
+            }
+            
+            // Handle just numbers (assume minutes)
+            if (totalMinutes === 0) {
+                const numberMatch = timeString.match(/\d+/);
+                if (numberMatch) {
+                    totalMinutes = parseInt(numberMatch[0]);
+                }
+            }
+            
+            return totalMinutes;
+        }
+        
+        // Show notification message
+        function showNotification(message, isSuccess = true) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            
+            if (isSuccess) {
+                notification.style.backgroundColor = '#356854';
+            } else {
+                notification.style.backgroundColor = '#e74c3c';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Set up event listeners
+        function setupEventListeners(data) {
+            // Save button
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                const datePicker = document.getElementById('datePicker');
+                const selectedDate = datePicker.value;
+                
+                if (!selectedDate) {
+                    showNotification('Please select a date first!', false);
+                    return;
+                }
+                
+                // Collect form data
+                const formData = {
+                    youtube: document.getElementById('youtubeInput').value.trim(),
+                    telegram: document.getElementById('telegramInput').value.trim(),
+                    whatsapp: document.getElementById('whatsappInput').value.trim(),
+                    chrome: document.getElementById('chromeInput').value.trim(),
+                    myfiles: document.getElementById('myFilesInput').value.trim(),
+                    vlc: document.getElementById('vlcInput').value.trim(),
+                    phone: document.getElementById('phoneInput').value.trim(),
+                    photos: document.getElementById('photosInput').value.trim()
+                };
+                
+                // Update data object
+                data[selectedDate] = formData;
+                
+                // Save to localStorage
+                saveDataToStorage(data);
+                
+                // Update table
+                renderTable(data);
+                
+                // Update statistics
+                updateStatistics(data);
+                
+                // Show notification
+                showNotification(`Activity data saved for ${formatDateForDisplay(selectedDate)}!`);
+            });
+            
+            // Clear button
+            document.getElementById('clearBtn').addEventListener('click', function() {
+                // Clear all form fields
+                document.getElementById('youtubeInput').value = '';
+                document.getElementById('telegramInput').value = '';
+                document.getElementById('whatsappInput').value = '';
+                document.getElementById('chromeInput').value = '';
+                document.getElementById('myFilesInput').value = '';
+                document.getElementById('vlcInput').value = '';
+                document.getElementById('phoneInput').value = '';
+                document.getElementById('photosInput').value = '';
+                
+                showNotification('Form cleared. Ready for new entry.');
+            });
+            
+            // Date picker change event
+            document.getElementById('datePicker').addEventListener('change', function() {
+                const selectedDate = this.value;
+                loadDateData(selectedDate, data);
+            });
+            
+            // Add click events to table rows (already added in renderTable function)
+        }
+    </script>
+</body>
+</html>
